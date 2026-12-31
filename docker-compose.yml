@@ -1,0 +1,32 @@
+name: homebuddy
+
+# PostgreSQL and a test email inbox. HomeBuddy itself runs on your machine with dotnet run.
+# The password comes from a local .env file (see .env.example).
+# Port 5434 avoids clashing with PaymentHub's database on 5433.
+
+services:
+  db:
+    image: postgres:17
+    container_name: homebuddy-db
+    restart: unless-stopped
+    ports:
+      - "5434:5432"
+    environment:
+      POSTGRES_USER: homebuddy_user
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: homebuddy
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Test inbox: catches every email the app sends. Nothing reaches real people.
+  # Read the emails at http://localhost:8025
+  mail:
+    image: axllent/mailpit
+    container_name: homebuddy-mail
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres_data:
