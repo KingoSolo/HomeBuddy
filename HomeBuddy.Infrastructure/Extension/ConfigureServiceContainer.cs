@@ -87,7 +87,7 @@ namespace HomeBuddy.Infrastructure.Extension
             services.AddIdentity<User, IdentityRole>(opt =>
             {
                 opt.Lockout.AllowedForNewUsers = true;
-                opt.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5000);
+                opt.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
                 opt.Lockout.MaxFailedAccessAttempts = 5;
             })
                 .AddEntityFrameworkStores<ApplicationDbContext>()

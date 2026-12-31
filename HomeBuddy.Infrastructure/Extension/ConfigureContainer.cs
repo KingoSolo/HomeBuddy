@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System;
 
 namespace HomeBuddy.Infrastructure.Extension
 {
@@ -41,14 +42,23 @@ namespace HomeBuddy.Infrastructure.Extension
                  .AllowAnyMethod());
         }
 
-        // Updates the tables and creates the first admin before the app starts taking requests.
+        // Updates the tables and creates the development users before the app starts taking requests.
         public static void ConfigureDbContext(this IApplicationBuilder app, IConfiguration configuration)
         {
             using (var serviceScope = app.ApplicationServices.GetRequiredService<IServiceScopeFactory>().CreateScope())
             {
                 var context = serviceScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 context.Database.Migrate();
-                DefaultAdmin.CreateAsync(serviceScope.ServiceProvider, configuration).GetAwaiter().GetResult();
+
+                var password = configuration["DevSeed:Password"];
+                if (string.IsNullOrWhiteSpace(password))
+                {
+                    Console.WriteLine("DevSeed:Password is not set in user secrets, so the development users were not created.");
+                }
+                else
+                {
+                    DevelopmentUsers.SeedAsync(serviceScope.ServiceProvider, password).GetAwaiter().GetResult();
+                }
             }
         }
 
