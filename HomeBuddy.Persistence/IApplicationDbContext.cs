@@ -11,6 +11,7 @@ namespace HomeBuddy.Persistence
     public interface IApplicationDbContext
     {
         public DbSet<BasicUser> BasicUser { get; set; }
+        public DbSet<Property> Properties { get; set; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
         DatabaseFacade Database { get; }
         Task BeginTransactionAsync(IsolationLevel isolationLevel, CancellationToken cancellationToken = default);

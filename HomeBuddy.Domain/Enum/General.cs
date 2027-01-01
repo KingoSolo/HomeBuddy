@@ -57,6 +57,19 @@
         Tenant = 3
     }
 
+    public enum PropertyPurpose
+    {
+        Rent = 1,
+        Sale = 2
+    }
+
+    public enum PropertyStatus
+    {
+        Pending = 1,
+        Approved = 2,
+        Rejected = 3
+    }
+
     public enum UserStatus
     {
         Active = 1,

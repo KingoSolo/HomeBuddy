@@ -27,6 +27,7 @@ namespace HomeBuddy.Persistence
             _httpContextAccessor = httpContextAccessor;
         }
         public DbSet<BasicUser> BasicUser { get; set; }
+        public DbSet<Property> Properties { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -40,6 +41,17 @@ namespace HomeBuddy.Persistence
 
                 entity.HasIndex(t => t.ApiKey)
                     .IsUnique();
+            });
+
+            modelBuilder.Entity<Property>(entity =>
+            {
+                entity.ToTable(name: "PROPERTY");
+
+                // One landlord has many properties. A landlord who still has properties cannot be deleted.
+                entity.HasOne(x => x.Landlord)
+                    .WithMany()
+                    .HasForeignKey(x => x.LandlordId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<User>(entity =>
