@@ -24,6 +24,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using Newtonsoft.Json.Serialization;
 using Polly;
 using Polly.Extensions.Http;
 using StackExchange.Redis;
@@ -251,7 +253,11 @@ namespace HomeBuddy.Infrastructure.Extension
                 {
                     ops.SerializerSettings.NullValueHandling = NullValueHandling.Include;
                     ops.SerializerSettings.DefaultValueHandling = DefaultValueHandling.Include;
-                });
+                    // Enums travel as words ("Rent"), and plain numbers are refused.
+                    ops.SerializerSettings.Converters.Add(new StringEnumConverter(new DefaultNamingStrategy(), allowIntegerValues: false));
+                })
+                // Makes the Swagger page list the words too.
+                .AddJsonOptions(ops => ops.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
             serviceCollection.AddRazorPages();
 
             serviceCollection.Configure<ApiBehaviorOptions>(apiBehaviorOptions =>
