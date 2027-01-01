@@ -74,6 +74,7 @@ namespace HomeBuddy.Infrastructure.Extension
         {
             serviceCollection.AddScoped<IApplicationDbContext>(provider => provider.GetService<ApplicationDbContext>());
             serviceCollection.AddScoped<IUserService, UserService>();
+            serviceCollection.AddScoped<IPropertyService, PropertyService>();
         }
 
         public static void AddRepositoryServices(this IServiceCollection serviceCollection)
