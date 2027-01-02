@@ -17,6 +17,7 @@ namespace HomeBuddy.Core.DTO.Response
         public int Bedrooms { get; set; }
         public int Bathrooms { get; set; }
         public PropertyStatus Status { get; set; }
+        public string RejectionReason { get; set; }
         public DateTime CreatedAt { get; set; }
     }
 }

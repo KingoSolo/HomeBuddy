@@ -5,9 +5,11 @@ using HomeBuddy.Core.Exceptions;
 using HomeBuddy.Domain.Common;
 using HomeBuddy.Domain.Entities;
 using HomeBuddy.Domain.Enum;
+using HomeBuddy.Domain.QueryParameters;
 using HomeBuddy.Persistence;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Threading;
@@ -51,10 +53,69 @@ namespace HomeBuddy.Core.Implementation
             CopyDetails(request, property);
 
             property.Status = PropertyStatus.Pending;
+            property.RejectionReason = null;
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return new Response<PropertyResponse>(ToResponse(property), "Property updated. It is waiting for an admin to approve it.");
+        }
+
+        public async Task<PagedResponse<List<PropertyResponse>>> GetPendingPropertiesAsync(UrlQueryParameters queryParameters, CancellationToken cancellationToken)
+        {
+            var pending = _dbContext.Properties.Where(x => x.Status == PropertyStatus.Pending);
+
+            var totalRecords = await pending.CountAsync(cancellationToken);
+
+            var properties = await pending
+                .OrderBy(x => x.CreatedAt)
+                .ThenBy(x => x.Id)
+                .Skip((queryParameters.PageNumber - 1) * queryParameters.PageSize)
+                .Take(queryParameters.PageSize)
+                .ToListAsync(cancellationToken);
+
+            return new PagedResponse<List<PropertyResponse>>(properties.Select(ToResponse).ToList(),
+                queryParameters.PageNumber, queryParameters.PageSize, totalRecords, "Properties waiting for approval.");
+        }
+
+        public async Task<Response<PropertyResponse>> ApprovePropertyAsync(string id, CancellationToken cancellationToken)
+        {
+            var property = await GetPendingPropertyAsync(id, cancellationToken);
+
+            property.Status = PropertyStatus.Approved;
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return new Response<PropertyResponse>(ToResponse(property), "Property approved.");
+        }
+
+        public async Task<Response<PropertyResponse>> RejectPropertyAsync(string id, RejectPropertyRequest request, CancellationToken cancellationToken)
+        {
+            var property = await GetPendingPropertyAsync(id, cancellationToken);
+
+            property.Status = PropertyStatus.Rejected;
+            property.RejectionReason = request.Reason;
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return new Response<PropertyResponse>(ToResponse(property), "Property rejected.");
+        }
+
+        // Approve and reject both start here, so neither can decide on the same property twice.
+        private async Task<Property> GetPendingPropertyAsync(string id, CancellationToken cancellationToken)
+        {
+            var property = await _dbContext.Properties.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+            if (property == null)
+            {
+                throw new ApiException("Property not found.", (int)HttpStatusCode.NotFound, HttpStatusCode.NotFound);
+            }
+
+            if (property.Status != PropertyStatus.Pending)
+            {
+                throw new ApiException($"This property is already {property.Status.ToString().ToLower()}.", (int)HttpStatusCode.Conflict, HttpStatusCode.Conflict);
+            }
+
+            return property;
         }
 
         // Reads the user id from the login token, which the user cannot change.
@@ -93,6 +154,7 @@ namespace HomeBuddy.Core.Implementation
                 Bedrooms = property.Bedrooms,
                 Bathrooms = property.Bathrooms,
                 Status = property.Status,
+                RejectionReason = property.RejectionReason,
                 CreatedAt = property.CreatedAt,
             };
         }

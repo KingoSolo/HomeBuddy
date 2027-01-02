@@ -59,6 +59,11 @@ namespace HomeBuddy.Domain.Entities
         [Column("STATUS")]
         public PropertyStatus Status { get; set; } = PropertyStatus.Pending;
 
+        // Why an admin said no. Empty unless the status is Rejected.
+        [Column("REJECTION_REASON")]
+        [MaxLength(500)]
+        public string RejectionReason { get; set; }
+
         // The id of the user who owns this property.
         [Column("LANDLORD_ID")]
         [Required]

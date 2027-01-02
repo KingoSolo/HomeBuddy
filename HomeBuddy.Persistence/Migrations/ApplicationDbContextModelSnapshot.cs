@@ -145,6 +145,11 @@ namespace HomeBuddy.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("PURPOSE");
 
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("REJECTION_REASON");
+
                     b.Property<string>("State")
                         .IsRequired()
                         .HasMaxLength(50)
